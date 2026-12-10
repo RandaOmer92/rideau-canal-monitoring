@@ -573,7 +573,7 @@ During the development and testing of this project, I faced several challenges. 
 
 ---
 
-## 12. References
+### 12. References
 
 ### Libraries Used
 
@@ -592,8 +592,3 @@ During the development and testing of this project, I faced several challenges. 
 ### Other Resources
 
 - CST8916 course labs (IoT Hub lab and Event Hubs lab)
-- [Azure IoT Hub documentation](https://learn.microsoft.com/en-us/azure/iot-hub/)
-- [Azure Stream Analytics windowing functions](https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions)
-- [Azure Cosmos DB for NoSQL documentation](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/)
-- [Stream Analytics Blob Storage output](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output)
-- [Deploy a Node.js web app to Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/quickstart-nodejs)
