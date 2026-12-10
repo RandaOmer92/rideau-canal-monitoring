@@ -531,3 +531,44 @@ Overall, the system successfully collected, processed, stored, and displayed the
 
 ---
 
+## 10. Challenges and Solutions
+
+During the development and testing of this project, I faced several challenges. The following sections explain the problems I encountered and how I solved them.
+
+### Challenge 1: Cosmos DB Region Availability
+
+**Problem:** When I tried to create the Cosmos DB account, Canada Central was not available under my Azure for Students subscription.
+
+**Solution:** I created the Cosmos DB account in East US 2 and kept the other Azure resources in Canada Central. Stream Analytics and Azure App Service were still able to connect to Cosmos DB, even though it was located in a different region.
+
+### Challenge 2: GitHub Actions Deployment Failure
+
+**Problem:** The first dashboard deployment through GitHub Actions failed during the Azure login step with the error "No subscriptions found".
+
+**Solution:** The deployment identity permissions needed more time to take effect. I waited approximately two minutes and ran the failed job again. The deployment completed successfully.
+
+### Challenge 3: Displaying All Three Safety Statuses
+
+**Problem:** During testing, Fifth Avenue did not consistently show the Caution status. This made it difficult to demonstrate all three safety statuses on the dashboard.
+
+**Solution:** I adjusted the ice thickness and surface temperature ranges for Fifth Avenue in the `config/sensor_config.json` file. This allowed Fifth Avenue to consistently meet the Caution conditions without meeting the Safe conditions. After this change, I was able to demonstrate Safe, Caution, and Unsafe on the dashboard at the same time.
+
+### Challenge 4: Missing Data After Changing the Configuration
+
+**Problem:** After changing the sensor configuration, I noticed that no new readings were appearing on the dashboard. The simulator was still stopped because I had used the same terminal to run Git commands.
+
+**Solution:** I restarted the simulator and opened a separate terminal for Git commands. This allowed the simulator to continue sending sensor readings while I committed and pushed my changes to GitHub.
+
+---
+
+## 11. AI Tools Disclosure
+
+### AI Tools Used
+
+- **Tool:** Claude (Anthropic)
+- **Purpose:** Code generation, debugging, documentation
+- **Extent:**
+  - **AI-generated:** I used Claude to help me write the initial code for the sensor simulator, Stream Analytics query, and dashboard (both back end and front end). I also used it to review my architecture diagram, organize my README, and help troubleshoot errors during testing and deployment.
+  - **My own work:** I designed and created the architecture diagram, set up and configured all the Azure services myself, ran and tested the entire system, and made changes to the code, including adjusting the sensor ranges for Fifth Avenue. I rewrote the README sections in my own words, captured and annotated all the screenshots, and recorded and narrated the demonstration video.  I reviewed all the code and can explain how each part works.
+
+---
