@@ -304,3 +304,122 @@ The Cosmos DB connection values are stored in the App Service environment variab
 GitHub Actions is used for continuous deployment. When changes are pushed to the configured branch, the updated dashboard is automatically deployed to Azure App Service.
 
 ---
+
+## 6. Repository Links
+
+The project is divided into separate GitHub repositories for the sensor simulation and the web dashboard.
+
+- **Sensor Simulation:** [GitHub Repository](https://github.com/RandaOmer92/rideau-canal-sensor-simulation)
+- **Web Dashboard:** [GitHub Repository](https://github.com/RandaOmer92/rideau-canal-dashboard)
+- **Live Dashboard:** [View Live Dashboard](https://rideau-canal-dashboard-randa-fyh8duabf6ahe8ac.canadacentral-01.azurewebsites.net)
+
+---
+
+## 7. Video Demonstration
+
+The video demonstration will show how the sensor simulation, Azure services, and web dashboard work together.
+
+**Video link:** 
+
+---
+
+## 8. Setup Instructions
+
+### Prerequisites
+
+The following are required to set up and run the project:
+
+- Azure subscription (Azure for Students)
+- Python 3.10 or later
+- Node.js 20 or later
+- Git
+- GitHub account
+
+### High-Level Setup Steps
+
+#### Step 1: Set Up Azure IoT Hub
+
+- Create an Azure IoT Hub using the Free tier.
+- Register three IoT devices: `dows-lake`, `fifth-avenue`, and `nac`.
+- Copy the primary connection string for each device.
+
+#### Step 2: Set Up the Sensor Simulation
+
+- Clone the sensor simulation repository.
+- Install the required Python packages:
+
+    ```bash
+    python -m pip install -r requirements.txt
+    ```
+
+- Add the three device connection strings to the `.env` file.
+- Start the simulator using the following command:
+
+    ```bash
+    python sensor_simulator.py
+    ```
+
+For detailed instructions, see the [Sensor Simulation README](https://github.com/RandaOmer92/rideau-canal-sensor-simulation#readme).
+
+#### Step 3: Set Up Azure Blob Storage
+
+- Create an Azure Storage account.
+- Create a private container named `historical-data`.
+- This container will store the processed results for historical analysis.
+
+#### Step 4: Set Up Azure Cosmos DB
+
+- Create an Azure Cosmos DB for NoSQL account.
+- Create a database named `RideauCanalDB`.
+- Create a container named `SensorAggregations`.
+- Set the partition key to `/location`.
+
+#### Step 5: Set Up Azure Stream Analytics
+
+- Create an Azure Stream Analytics job.
+- Add an IoT Hub input named `iothub-input`.
+- Add a Cosmos DB output named `cosmos-output` and set the document ID to `id`.
+- Add a Blob Storage output named `blob-output`.
+- Set the blob path to `aggregations/{date}/{time}`.
+- Select line-separated JSON as the output format.
+- Copy the SQL query from [stream-analytics/query.sql](stream-analytics/query.sql) into the Stream Analytics query editor.
+- Save the query.
+- Start the Stream Analytics job and select **Now** as the output start time.
+
+#### Step 6: Set Up the Web Dashboard
+
+- Clone the web dashboard repository.
+- Add the Cosmos DB configuration values to the `.env` file.
+- Install the required packages:
+
+    ```bash
+    npm install
+    ```
+
+- Start the dashboard locally:
+
+    ```bash
+    npm start
+    ```
+
+#### Step 7: Deploy the Web Dashboard
+
+- Create an Azure App Service using Linux, Node.js 22 LTS, and the Free F1 plan.
+- Add the Cosmos DB configuration values to the App Service environment variables.
+- Connect the dashboard GitHub repository to Azure App Service.
+- Configure continuous deployment using GitHub Actions.
+- Open the deployed dashboard URL to check that the data is displayed correctly.
+
+For detailed instructions, see the [Web Dashboard README](https://github.com/RandaOmer92/rideau-canal-dashboard#readme).
+
+### Detailed Setup in Component Repositories
+
+For full installation, configuration, and troubleshooting instructions, see:
+
+- **Sensor Simulation:** [rideau-canal-sensor-simulation README](https://github.com/RandaOmer92/rideau-canal-sensor-simulation#readme)
+- **Web Dashboard:** [rideau-canal-dashboard README](https://github.com/RandaOmer92/rideau-canal-dashboard#readme)
+
+**Note:** Connection strings, database keys, and `.env` files are not committed to GitHub.
+
+---
+
