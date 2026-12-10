@@ -423,3 +423,111 @@ For full installation, configuration, and troubleshooting instructions, see:
 
 ---
 
+## 9. Results and Analysis
+
+### Sample Outputs and Screenshots
+
+The following screenshots show the results of testing the system, from receiving sensor readings in Azure IoT Hub to displaying the processed data on the web dashboard.
+
+#### IoT Hub Devices
+
+![IoT Hub devices](screenshots/01-iot-hub-devices.png)
+
+*Figure 2: The three registered devices in Azure IoT Hub.*
+
+#### IoT Hub Metrics
+
+![IoT Hub metrics](screenshots/02-iot-hub-metrics.png)
+
+*Figure 3: IoT Hub metrics showing the messages received from the sensor simulator.*
+
+#### Stream Analytics Query
+
+![Stream Analytics query](screenshots/03-stream-analytics-query.png)
+
+*Figure 4: The Stream Analytics query with the live input preview.*
+
+#### Stream Analytics Job Running
+
+![Stream Analytics running](screenshots/04-stream-analytics-running.png)
+
+*Figure 5: The Stream Analytics job running and processing sensor readings.*
+
+#### Cosmos DB Data
+
+![Cosmos DB data](screenshots/05-cosmos-db-data.png)
+
+*Figure 6: Processed sensor data stored in the SensorAggregations container.*
+
+#### Blob Storage Files
+
+![Blob Storage files](screenshots/06-blob-storage-files.png)
+
+*Figure 7: Historical data files stored in the historical-data container, organized by date and hour.*
+
+#### Dashboard Running Locally
+
+![Dashboard local](screenshots/07-dashboard-local.png)
+
+*Figure 8: The web dashboard running locally.*
+
+#### Dashboard Deployed on Azure
+
+![Dashboard Azure](screenshots/08-dashboard-azure.png)
+
+*Figure 9: The web dashboard deployed on Azure App Service.*
+
+### Sample Cosmos DB Document
+
+The following document shows an example of the processed sensor data stored in Cosmos DB for one location during a 5-minute window.
+
+```json
+{
+    "id": "Dow's Lake-2026-12-10T00:50:00.0000000Z",
+    "location": "Dow's Lake",
+    "windowEnd": "2026-12-10T00:50:00.0000000Z",
+    "avgIceThicknessCm": 33.63,
+    "minIceThicknessCm": 32.66,
+    "maxIceThicknessCm": 34.87,
+    "avgSurfaceTemperatureC": -5.94,
+    "minSurfaceTemperatureC": -6.46,
+    "maxSurfaceTemperatureC": -5.25,
+    "maxSnowAccumulationCm": 4.17,
+    "avgExternalTemperatureC": -12.51,
+    "readingCount": 23,
+    "safetyStatus": "Safe"
+}
+```
+
+### Data Analysis
+
+During testing, each location showed different ice conditions and safety statuses.
+
+- **Dow's Lake:** Remained **Safe** during testing because its average ice thickness stayed above 30 cm and its average surface temperature stayed below -2°C.
+
+- **Fifth Avenue:** Showed **Caution** after I adjusted its simulated sensor ranges. Its ice thickness stayed between 25 and 30 cm, and its surface temperature stayed between -2°C and 0°C.
+
+- **NAC:** Changed between **Caution** and **Unsafe** because its surface temperature sometimes went above 0°C or its ice thickness dropped below 25 cm.
+
+- **Overall Safety Status:** The dashboard displays the worst safety status of the three locations. For example, if one location is Unsafe, the overall system status will also be Unsafe.
+
+The results show that the system can identify different ice conditions and calculate the safety status for each location based on the simulated readings.
+
+### System Performance Observations
+
+During testing, I observed the following:
+
+- Each sensor sends a reading every 10 seconds, resulting in approximately 30 readings per location in a complete 5-minute window.
+
+- Some windows contained 29 readings because of the timing of incoming messages. Windows affected by stopping or restarting the simulator may contain fewer readings.
+
+- The processed results appeared in Cosmos DB and Blob Storage shortly after each 5-minute window ended.
+
+- The dashboard automatically refreshed every 30 seconds without reloading the entire page.
+
+- The three sensors send approximately 1,080 messages per hour. Since the IoT Hub Free tier allows 8,000 messages per day, the simulator can run for approximately 7 hours per day before reaching the daily limit, assuming no other messages use the quota.
+
+Overall, the system successfully collected, processed, stored, and displayed the simulated sensor data during testing.
+
+---
+
