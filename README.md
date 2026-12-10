@@ -572,3 +572,28 @@ During the development and testing of this project, I faced several challenges. 
   - **My own work:** I designed and created the architecture diagram, set up and configured all the Azure services myself, ran and tested the entire system, and made changes to the code, including adjusting the sensor ranges for Fifth Avenue. I rewrote the README sections in my own words, captured and annotated all the screenshots, and recorded and narrated the demonstration video.  I reviewed all the code and can explain how each part works.
 
 ---
+
+## 12. References
+
+### Libraries Used
+
+**Sensor Simulation (Python):**
+
+- [azure-iot-device](https://pypi.org/project/azure-iot-device/) - Sends the sensor readings to Azure IoT Hub
+- [python-dotenv](https://pypi.org/project/python-dotenv/) - Loads the device connection strings from the `.env` file
+
+**Web Dashboard (Node.js):**
+
+- [Express](https://expressjs.com/) - Web server and API endpoints
+- [@azure/cosmos](https://www.npmjs.com/package/@azure/cosmos) - Reads the processed data from Cosmos DB
+- [dotenv](https://www.npmjs.com/package/dotenv) - Loads the Cosmos DB settings from the `.env` file
+- [Chart.js](https://www.chartjs.org/docs/latest/) - Displays the historical charts
+
+### Other Resources
+
+- CST8916 course labs (IoT Hub lab and Event Hubs lab)
+- [Azure IoT Hub documentation](https://learn.microsoft.com/en-us/azure/iot-hub/)
+- [Azure Stream Analytics windowing functions](https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions)
+- [Azure Cosmos DB for NoSQL documentation](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/)
+- [Stream Analytics Blob Storage output](https://learn.microsoft.com/en-us/azure/stream-analytics/blob-storage-azure-data-lake-gen2-output)
+- [Deploy a Node.js web app to Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/quickstart-nodejs)
