@@ -1,6 +1,8 @@
 # Rideau Canal Skateway - Real-Time Ice Monitoring System
 
-**CST8916 - Remote Data and Real-time Applications . Final Project . Fall 2026**
+**CST8916 - Remote Data and Real-time Applications | Final Project | Fall 2026**
+
+## 1. Project Title and Description
 
 This project is a real-time monitoring system for the Rideau Canal Skateway in Ottawa. It uses simulated IoT sensors at three locations to collect ice and weather data and send it to Azure IoT Hub.
 
@@ -8,7 +10,7 @@ Azure Stream Analytics processes the data every 5 minutes and determines the saf
 
 ---
 
-## 1. Student Information
+## 2. Student Information
 
 - **Name:** Randa Omer
 
@@ -24,7 +26,7 @@ Azure Stream Analytics processes the data every 5 minutes and determines the saf
 
 ---
 
-## 2. Scenario Overview
+## 3. Scenario Overview
 
 ### Problem Statement
 
@@ -44,7 +46,7 @@ The purpose of this project is to help the National Capital Commission (NCC) mon
 
 ---
 
-## 3. System Architecture
+## 4. System Architecture
 
 The system uses different Azure services to collect, process, store, and display ice and weather data in real time.
 
@@ -88,5 +90,217 @@ The system uses different Azure services to collect, process, store, and display
 All Azure resources are organized under the resource group `cst8916-final-rg`.
 
 Most resources are located in **Canada Central**. However, Azure Cosmos DB is located in **East US 2** because Canada Central was not available for Cosmos DB under my Azure for Students subscription.
+
+---
+
+## 5. Implementation Overview
+
+This section explains how each part of the system was developed and configured.
+
+### IoT Sensor Simulation
+
+**Repository:** https://github.com/RandaOmer92/rideau-canal-sensor-simulation
+
+The sensor simulation was developed using Python and the Azure IoT Device SDK (`IoTHubDeviceClient` and `Message`).
+
+The `sensor_simulator.py` script simulates three sensors, one for each location. Each sensor connects to Azure IoT Hub using its own connection string stored in the `.env` file.
+
+Every 10 seconds, each sensor sends a JSON message containing the location, ice thickness, surface temperature, snow accumulation, external temperature, and timestamp.
+
+The sensor values change gradually within the ranges defined for each location in the `config/sensor_config.json` file.
+
+### Azure IoT Hub Configuration
+
+Azure IoT Hub receives the readings sent by the three simulated sensors.
+
+The following configuration was used:
+
+- **Tier:** Free (8,000 messages per day)
+- **Registered devices:** `dows-lake`, `fifth-avenue`, and `nac`
+- **Authentication:** Symmetric key
+- **Access policy used by Stream Analytics:** `iothubowner`
+- **Consumer group:** `$Default`
+
+### Azure Stream Analytics Job
+
+Azure Stream Analytics processes the incoming sensor readings and groups them by location every 5 minutes.
+
+The following configuration was used:
+
+- **Input:** `iothub-input` (Azure IoT Hub)
+- **Input format:** JSON, UTF-8
+- **Output 1:** `cosmos-output` (Azure Cosmos DB, document ID `id`)
+- **Output 2:** `blob-output` (Azure Blob Storage, line-separated JSON)
+- **Window type:** 5-minute tumbling window
+- **Grouping:** By location
+
+The query calculates the following values for each location:
+
+- Average, minimum, and maximum ice thickness
+- Average, minimum, and maximum surface temperature
+- Maximum snow accumulation
+- Average external temperature
+- Total number of readings received
+
+#### Safety Status Rules
+
+The safety status is calculated using the average ice thickness and average surface temperature for each 5-minute window.
+
+| Safety Status | Average Ice Thickness | Average Surface Temperature |
+|---|---|---|
+| Safe | 30 cm or more | -2°C or lower |
+| Caution | 25 cm or more | 0°C or lower, when the Safe conditions are not met |
+| Unsafe | Does not meet the Safe or Caution conditions | |
+
+The query checks the Safe conditions first, followed by Caution. If neither condition is met, the location is marked as Unsafe.
+
+#### Stream Analytics Query
+
+The SQL query is available in [stream-analytics/query.sql](stream-analytics/query.sql).
+
+The query has three main steps:
+
+1. Group and calculate sensor readings for each location every 5 minutes.
+2. Create a unique document ID and calculate the safety status.
+3. Send the processed results to Cosmos DB and Blob Storage.
+
+```sql
+-- Step 1: Calculate the sensor values for each location
+-- using 5-minute tumbling windows.
+
+WITH Aggregations AS (
+    SELECT
+        location,
+        System.Timestamp() AS windowEnd,
+        ROUND(AVG(iceThicknessCm), 2)       AS avgIceThicknessCm,
+        ROUND(MIN(iceThicknessCm), 2)       AS minIceThicknessCm,
+        ROUND(MAX(iceThicknessCm), 2)       AS maxIceThicknessCm,
+        ROUND(AVG(surfaceTemperatureC), 2)  AS avgSurfaceTemperatureC,
+        ROUND(MIN(surfaceTemperatureC), 2)  AS minSurfaceTemperatureC,
+        ROUND(MAX(surfaceTemperatureC), 2)  AS maxSurfaceTemperatureC,
+        ROUND(MAX(snowAccumulationCm), 2)   AS maxSnowAccumulationCm,
+        ROUND(AVG(externalTemperatureC), 2) AS avgExternalTemperatureC,
+        COUNT(*)                            AS readingCount
+    FROM [iothub-input]
+    GROUP BY location, TumblingWindow(minute, 5)
+),
+
+-- Step 2: Create a unique document ID and calculate
+-- the safety status using the average values.
+
+Results AS (
+    SELECT
+        CONCAT(location, '-', CAST(windowEnd AS nvarchar(max))) AS id,
+        location,
+        windowEnd,
+        avgIceThicknessCm,
+        minIceThicknessCm,
+        maxIceThicknessCm,
+        avgSurfaceTemperatureC,
+        minSurfaceTemperatureC,
+        maxSurfaceTemperatureC,
+        maxSnowAccumulationCm,
+        avgExternalTemperatureC,
+        readingCount,
+        CASE
+            WHEN avgIceThicknessCm >= 30 AND avgSurfaceTemperatureC <= -2 THEN 'Safe'
+            WHEN avgIceThicknessCm >= 25 AND avgSurfaceTemperatureC <= 0 THEN 'Caution'
+            ELSE 'Unsafe'
+        END AS safetyStatus
+    FROM Aggregations
+)
+
+-- Step 3a: Store the processed results in Cosmos DB
+-- for the web dashboard.
+
+SELECT * INTO [cosmos-output] FROM Results
+
+-- Step 3b: Store a copy of the results in Blob Storage
+-- for historical analysis.
+
+SELECT * INTO [blob-output] FROM Results
+```
+
+### Azure Cosmos DB Setup
+
+Azure Cosmos DB stores the processed results from Stream Analytics. The web dashboard uses this database to retrieve the latest conditions and historical readings for each location.
+
+The following configuration was used:
+
+- **API:** NoSQL
+- **Capacity mode:** Provisioned throughput
+- **Free tier:** Enabled, with the account limited to 1,000 RU/s
+- **Database:** `RideauCanalDB`
+- **Container:** `SensorAggregations`
+- **Throughput:** Manual, 400 RU/s
+- **Partition key:** `/location`
+- **Document ID format:** `{location}-{timestamp}`
+
+Each document contains the processed readings and safety status for one location during a 5-minute window.
+
+Example of a document ID:
+
+`Dow's Lake-2026-12-10T00:50:00.0000000Z`
+
+### Azure Blob Storage Configuration
+
+Azure Blob Storage stores a copy of every processed result. This allows historical data to be kept for future analysis.
+
+The following configuration was used:
+
+- **Storage account:** `rideaucanalranda`
+- **Performance:** Standard
+- **Redundancy:** Locally Redundant Storage (LRS)
+- **Access tier:** Hot
+- **Container:** `historical-data`
+- **Container access:** Private
+- **Path pattern:** `aggregations/{date}/{time}`
+- **Date format:** `YYYY/MM/DD`
+- **Time format:** `HH`
+- **File format:** Line-separated JSON
+
+The files are organized by UTC date and hour. Each line contains one processed result from Stream Analytics.
+
+### Web Dashboard
+
+**Repository:** https://github.com/RandaOmer92/rideau-canal-dashboard
+
+The web dashboard was developed using Node.js 22, Express, HTML, CSS, and JavaScript.
+
+The backend uses the `@azure/cosmos` package to connect to Cosmos DB and retrieve the processed sensor data. Chart.js is used to display historical readings.
+
+The dashboard includes:
+
+- Three location cards for Dow's Lake, Fifth Avenue, and NAC
+- The latest processed ice and weather readings for each location
+- Safety badges showing Safe, Caution, or Unsafe
+- An overall system safety status
+- A chart showing ice thickness trends from the last hour
+- A chart showing surface temperature trends from the last hour
+- Automatic refresh every 30 seconds
+
+### Azure App Service Deployment
+
+Azure App Service is used to host the web dashboard so it can be accessed online through a web browser.
+
+The following configuration was used:
+
+- **Web App name:** `rideau-canal-dashboard-randa`
+- **Operating system:** Linux
+- **Runtime:** Node.js 22 LTS
+- **App Service plan:** Free F1
+- **Deployment method:** GitHub Actions
+
+The following environment variables were configured in Azure App Service:
+
+- `COSMOS_ENDPOINT`
+- `COSMOS_KEY`
+- `COSMOS_DATABASE`
+- `COSMOS_CONTAINER`
+- `SCM_DO_BUILD_DURING_DEPLOYMENT`
+
+The Cosmos DB connection values are stored in the App Service environment variables instead of being hardcoded in the application.
+
+GitHub Actions is used for continuous deployment. When changes are pushed to the configured branch, the updated dashboard is automatically deployed to Azure App Service.
 
 ---
