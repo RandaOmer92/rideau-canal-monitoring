@@ -573,7 +573,7 @@ During the development and testing of this project, I faced several challenges. 
 
 ---
 
-### 12. References
+## 12. References
 
 ### Libraries Used
 
