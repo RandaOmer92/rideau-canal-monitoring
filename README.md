@@ -319,7 +319,7 @@ The project is divided into separate GitHub repositories for the sensor simulati
 
 The video demonstration will show how the sensor simulation, Azure services, and web dashboard work together.
 
-**Video link:** 
+**Video link:** [https://youtu.be/8xHnum8SyEs]
 
 ---
 
