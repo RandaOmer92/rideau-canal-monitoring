@@ -317,9 +317,9 @@ The project is divided into separate GitHub repositories for the sensor simulati
 
 ## 7. Video Demonstration
 
-The video demonstration will show how the sensor simulation, Azure services, and web dashboard work together.
+The video demonstration shows how the sensor simulation, Azure services, and web dashboard work together.
 
-**Video link:** [https://youtu.be/8xHnum8SyEs]
+**Video link:** https://youtu.be/W1z3jLhJ4-k
 
 ---
 
@@ -503,7 +503,7 @@ The following document shows an example of the processed sensor data stored in C
 
 During testing, each location showed different ice conditions and safety statuses.
 
-- **Dow's Lake:** Remained **Safe** during testing because its average ice thickness stayed above 30 cm and its average surface temperature stayed below -2°C.
+- **Dow's Lake:** Was **Safe** for most of testing because its average ice thickness usually stayed above 30 cm and its average surface temperature stayed below -2°C. It sometimes changed to **Caution** when its average ice thickness dropped just below 30 cm.
 
 - **Fifth Avenue:** Showed **Caution** after I adjusted its simulated sensor ranges. Its ice thickness stayed between 25 and 30 cm, and its surface temperature stayed between -2°C and 0°C.
 
